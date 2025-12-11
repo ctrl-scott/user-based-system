@@ -149,13 +149,3 @@ These demonstrations were written to be compatible with academic, instructional,
 
 You may adapt, extend, or redistribute these materials for educational, training, or explanatory use. Attribution is appreciated but not required.
 
----
-
-If you want, I can also generate:
-
-* A **GitHub-friendly project description**
-* A **LICENSE** file
-* A **diagram image** for the README
-* A **fourth demo page** (OSI-layer overlay, NAT mapping, firewall traversal, etc.)
-
-Just tell me what you want added.
