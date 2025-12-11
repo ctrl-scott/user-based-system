@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Logic Layers Demo 2 – Dating-Sim Logic Stack (Scholarly View)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --base-bg: #e6dcf4;
+      --user-area-bg: #cfeeed;
+      --menu-bg: #65b7e6;
+      --user-logic-bg: #b7e2ff;
+      --text-main: #111827;
+      --text-subtle: #4b5563;
+      --accent-dark: #111827;
+      --accent-pill: #0f172a;
+      --accent-pill-text: #f9fafb;
+      --border-soft: rgba(15, 23, 42, 0.14);
+      --border-strong: rgba(15, 23, 42, 0.3);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.18);
+      --shadow-light: 0 8px 18px rgba(15, 23, 42, 0.12);
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px;
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top left, #f7f5ff 0, #e5f2ff 40%, #f9fafb 100%);
+      color: var(--text-main);
+    }
+
+    .page {
+      width: min(1060px, 100%);
+      background: #f9fafb;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-soft);
+      padding: 20px 24px 26px;
+      margin-bottom: 40px;
+    }
+
+    header.page-header {
+      margin-bottom: 18px;
+    }
+
+    .title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-pill);
+      color: var(--accent-pill-text);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .page-header h1 {
+      font-size: 20px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      font-size: 13px;
+      color: var(--text-subtle);
+      max-width: 720px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-subtle);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-badge {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #111827;
+      color: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    /* Layout: left diagram, right documentation */
+
+    .content-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 840px) {
+      .content-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Left – simplified layered diagram (no animation, just reference) */
+
+    .diagram-frame {
+      padding: 18px;
+      border-radius: var(--radius-lg);
+      background: var(--base-bg);
+      border: 1px solid var(--border-soft);
+      position: relative;
+    }
+
+    .diagram-label-main {
+      position: absolute;
+      top: 8px;
+      right: 14px;
+      font-size: 11px;
+      color: var(--text-subtle);
+    }
+
+    .diagram-layer-badge {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #111827;
+      color: #f9fafb;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .diagram-user-global {
+      margin-top: 22px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--user-area-bg);
+      border: 1px solid var(--border-soft);
+      position: relative;
+    }
+
+    .diagram-user-label {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #f9fafb;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .diagram-user-layout {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .diagram-menu {
+      background: var(--menu-bg);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+    }
+
+    .diagram-menu-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 11px;
+    }
+
+    .diagram-menu ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .diagram-menu li {
+      margin-bottom: 2px;
+    }
+
+    .diagram-local-logic {
+      border-radius: var(--radius-lg);
+      background: rgba(183, 226, 255, 0.5);
+      border: 2px dashed rgba(37, 99, 235, 0.7);
+      padding: 10px;
+      font-size: 11px;
+    }
+
+    .diagram-local-caption {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin-bottom: 6px;
+    }
+
+    .diagram-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .diagram-card {
+      background: var(--user-logic-bg);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      text-align: center;
+      box-shadow: var(--shadow-light);
+      border: 1px solid var(--border-soft);
+      font-size: 11px;
+    }
+
+    /* Right – documentation and code blocks */
+
+    .doc-section {
+      margin-bottom: 24px;
+    }
+
+    .doc-section h2 {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .doc-section h3 {
+      font-size: 14px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    .doc-section p {
+      font-size: 13px;
+      color: var(--text-subtle);
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .doc-section ul {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-left: 16px;
+      margin-bottom: 6px;
+    }
+
+    pre {
+      background: #020617;
+      color: #e5e7eb;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      border: 1px solid #0f172a;
+      margin-bottom: 6px;
+    }
+
+    code {
+      white-space: pre;
+    }
+
+    .cite-note {
+      font-size: 11px;
+      color: var(--text-subtle);
+      margin-top: 4px;
+    }
+
+    footer.references {
+      border-top: 1px solid var(--border-soft);
+      margin-top: 18px;
+      padding-top: 10px;
+    }
+
+    footer.references h2 {
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    footer.references p {
+      font-size: 11px;
+      color: var(--text-subtle);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header class="page-header">
+      <div class="title-pill">
+        <span>Logic Layers Demo 2</span>
+        <span>Dating-Sim Logic Stack</span>
+      </div>
+      <h1>Asymmetric Data Flow in a Layered Dating-Simulation Application</h1>
+      <p>
+        This document pairs the visual animation from <strong>logic_layers_demo.html</strong> with
+        an internal view of the logic stack behind a dating-simulation or social-interaction
+        system. Each code example is shown with <code>&lt;pre&gt;&lt;code&gt;</code> so that the
+        underlying database, communication, and interaction logic is exposed rather than executed.
+      </p>
+<hr/>
+
+      <h2>References (APA Style)</h2>
+      <p>
+        Banks, R., Porcello, D., &amp; Butcher, S. (2016). <em>Building real-time web apps with
+        WebSockets</em>. O&rsquo;Reilly.
+      </p>
+      <p>
+        Buschmann, F., Meunier, R., Rohnert, H., Sommerlad, P., &amp; Stal, M. (1996).
+        <em>Pattern-oriented software architecture, volume 1: A system of patterns</em>. Wiley.
+      </p>
+      <p>
+        Elmasri, R., &amp; Navathe, S. B. (2016). <em>Fundamentals of database systems</em> (7th
+        ed.). Pearson.
+      </p>
+      <p>
+        Fowler, M. (2002). <em>Patterns of enterprise application architecture</em>. Addison-Wesley.
+      </p>
+      <p>
+        Richards, M., &amp; Ford, N. (2020). <em>Fundamentals of software architecture: An
+        engineering approach</em>. O&rsquo;Reilly.
+      </p>
+<hr/>
+      <div class="legend">
+        <span class="legend-item">
+          <span class="legend-badge">1</span> Base / Core Logic (runtime, routing, security)
+        </span>
+        <span class="legend-item">
+          <span class="legend-badge">2</span> Global User Logic (sessions, identity, profile loading)
+        </span>
+        <span class="legend-item">
+          <span class="legend-badge">3</span> Menu Logic (navigation, view switching)
+        </span>
+        <span class="legend-item">
+          <span class="legend-badge">4</span> Local User Logic (profile grid, interaction rules)
+        </span>
+      </div>
+    </header>
+
+    <section class="content-layout">
+      <!-- Left: compact diagram that mirrors the animation -->
+      <section class="diagram-frame" aria-label="Simplified layered diagram">
+        <div class="diagram-layer-badge">1</div>
+        <div class="diagram-label-main">Base – Holds Base / Core Logic</div>
+
+        <div class="diagram-user-global">
+          <div class="diagram-user-label">Layer 2 · Global User Logic</div>
+
+          <div class="diagram-user-layout">
+            <aside class="diagram-menu">
+              <div class="diagram-menu-title">3 · Menu Logic</div>
+              <ul>
+                <li>Profiles</li>
+                <li>Messages</li>
+                <li>Gallery</li>
+                <li>Settings</li>
+                <li>Help</li>
+              </ul>
+            </aside>
+
+            <section class="diagram-local-logic">
+              <div class="diagram-local-caption">4 · Local User Logic (Profile Grid)</div>
+              <div class="diagram-grid">
+                <div class="diagram-card">User A</div>
+                <div class="diagram-card">User B</div>
+                <div class="diagram-card">User C</div>
+                <div class="diagram-card">User D</div>
+                <div class="diagram-card">User E</div>
+                <div class="diagram-card">User F</div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: scholarly description + code blocks -->
+      <section>
+
+        <!-- Database build -->
+        <section class="doc-section" aria-labelledby="db-build-heading">
+          <h2 id="db-build-heading">1. Database Build – Representing Users and Interactions</h2>
+          <p>
+            At the lowest persistent layer, the dating-simulation stores user identities, profile
+            attributes, preferences, and interactions (likes, matches, messages) in a relational
+            schema. The database is conceptually owned by
+            <strong>Layer 1 (Base/Core Logic)</strong>, but it is traversed primarily through
+            <strong>Layer 2 (Global User Logic)</strong> for session-aware queries.
+          </p>
+
+          <pre><code>-- Core tables for a dating-sim / social matching system
+-- Owned by Layer 1: Base / Core Logic (persistent storage)
+
+CREATE TABLE users (
+    user_id         BIGSERIAL PRIMARY KEY,
+    email           VARCHAR(255) UNIQUE NOT NULL,
+    password_hash   VARCHAR(255)        NOT NULL,
+    display_name    VARCHAR(80)         NOT NULL,
+    gender_identity VARCHAR(40),
+    orientation     VARCHAR(40),
+    birthdate       DATE,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_active_at  TIMESTAMP
+);
+
+CREATE TABLE profiles (
+    profile_id   BIGSERIAL PRIMARY KEY,
+    user_id      BIGINT REFERENCES users(user_id) ON DELETE CASCADE,
+    bio          TEXT,
+    city         VARCHAR(120),
+    region       VARCHAR(120),
+    interests    TEXT,   -- denormalized list or JSON, depending on engine
+    avatar_url   TEXT,
+    updated_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE preferences (
+    user_id          BIGINT PRIMARY KEY REFERENCES users(user_id) ON DELETE CASCADE,
+    age_min          INTEGER,
+    age_max          INTEGER,
+    distance_km_max  INTEGER,
+    show_me_gender   VARCHAR(40),
+    allow_messages   BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE impressions (
+    impression_id BIGSERIAL PRIMARY KEY,
+    actor_id      BIGINT REFERENCES users(user_id),
+    target_id     BIGINT REFERENCES users(user_id),
+    kind          VARCHAR(20) NOT NULL, -- 'like', 'pass', 'block'
+    created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE matches (
+    match_id     BIGSERIAL PRIMARY KEY,
+    user_a_id    BIGINT REFERENCES users(user_id),
+    user_b_id    BIGINT REFERENCES users(user_id),
+    created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active    BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE messages (
+    message_id   BIGSERIAL PRIMARY KEY,
+    match_id     BIGINT REFERENCES matches(match_id) ON DELETE CASCADE,
+    sender_id    BIGINT REFERENCES users(user_id),
+    body         TEXT NOT NULL,
+    sent_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_read      BOOLEAN DEFAULT FALSE
+);</code></pre>
+
+          <p>
+            This schema separates authentication (<code>users</code>), descriptive profiles
+            (<code>profiles</code>), configurable preferences (<code>preferences</code>), and
+            interaction artifacts (<code>impressions</code>, <code>matches</code>,
+            <code>messages</code>). Such separation supports principle-based design in which
+            identity, configuration, and relationships are modeled as distinct entities rather than
+            a single monolithic “user” record.
+          </p>
+          <p class="cite-note">
+            See Elmasri, R., &amp; Navathe, S. B. (2016). <em>Fundamentals of database systems</em>
+            (7th ed.). Pearson; and Fowler, M. (2002). <em>Patterns of enterprise application
+            architecture</em>. Addison-Wesley.
+          </p>
+        </section>
+
+        <!-- Communication build -->
+        <section class="doc-section" aria-labelledby="comm-build-heading">
+          <h2 id="comm-build-heading">2. Communication Build – API and Real-Time Messaging</h2>
+          <p>
+            The communication layer mediates between the persistent schema and the animated user
+            interface. It follows an asymmetric flow: user-initiated operations (likes, messages)
+            travel “downward” from <strong>Layer 4</strong> through <strong>Layer 2</strong> to
+            the database, while server-initiated events (new matches, incoming messages) travel
+            “upward” through subscriptions or WebSocket channels to update the grid and message
+            views in real time.
+          </p>
+
+          <h3>2.1 REST-style endpoints for the main flows</h3>
+          <pre><code>// Layer 2: Global User Logic – HTTP API surface (pseudo-code, Node/Express style)
+
+POST /api/auth/login
+    - verifies credentials
+    - issues session / JWT
+    - sets Layer 2 user context
+
+GET /api/profiles/feed
+    - uses current user + preferences to query "candidate" profiles
+    - SELECT * FROM profiles WHERE ... ORDER BY last_active_at DESC LIMIT 50
+
+POST /api/profiles/:id/impression
+    body: { kind: "like" | "pass" | "block" }
+    - writes into impressions table
+    - checks for reciprocal "like" to form a match
+
+GET /api/matches
+    - returns all active matches for the signed-in user
+
+GET /api/matches/:id/messages
+    - paginated list of messages ordered by sent_at
+
+POST /api/matches/:id/messages
+    body: { text: "hello there" }
+    - inserts into messages table
+    - broadcasts to WebSocket channel for this match</code></pre>
+
+          <h3>2.2 WebSocket / event channel for real-time updates</h3>
+          <pre><code>// Layer 2 &amp; Layer 1 collaboration – simplified WebSocket flow (pseudo-code)
+
+onWebSocketConnection(userId):
+    subscribe userId to:
+        - channel "user:{userId}:matches"
+        - channel "user:{userId}:messages"
+
+onNewMatch(match):
+    // asymmetric: write once, notify two separate clients
+    publish "user:{match.user_a_id}:matches" with match
+    publish "user:{match.user_b_id}:matches" with match
+
+onNewMessage(message):
+    publish "user:{recipient_id}:messages" with message
+    // sender UI often updates optimistically before round-trip</code></pre>
+
+          <p>
+            This split between REST-style resource endpoints and long-lived WebSocket channels is
+            consistent with contemporary web-application practice, where synchronous requests are
+            used for idempotent reads and bounded writes, and streaming channels are used for
+            asynchronous event delivery and collaborative views.
+          </p>
+          <p class="cite-note">
+            See Richards, M., &amp; Ford, N. (2020). <em>Fundamentals of software architecture: An
+            engineering approach</em>. O&rsquo;Reilly; and Banks, R., Porcello, D., &
+            Butcher, S. (2016). <em>Building real-time web apps with WebSockets</em>. O&rsquo;Reilly.
+          </p>
+        </section>
+
+        <!-- Interaction build -->
+        <section class="doc-section" aria-labelledby="interaction-build-heading">
+          <h2 id="interaction-build-heading">3. Interaction Build – Traversing Data Through the Layers</h2>
+          <p>
+            Local interactions in the animated grid correspond to a small but meaningful slice of
+            the end-to-end traversal. When the user taps a profile card in
+            <strong>Layer 4</strong>, the event is lifted through the logic stack, recorded, and
+            potentially echoed back as a new match or message. The flow is asymmetric because
+            different artifacts are produced on the way down (a like impression) and on the way up
+            (a match and message channel).
+          </p>
+
+          <h3>3.1 Local user logic – from card interaction to impression</h3>
+          <pre><code>// Layer 4: Local User Logic – running inside the profile grid component (pseudo-code)
+
+function handleLikeClick(cardUserId) {
+    // 1. Update local UI state immediately (optimistic)
+    markCardAsLiked(cardUserId);
+
+    // 2. Delegate to Layer 2 to write the impression
+    api.post("/api/profiles/" + cardUserId + "/impression", {
+        kind: "like"
+    }).then(response =&gt; {
+        if (response.data.matchCreated) {
+            // 3. If a match is formed, show it in the local UI
+            showMatchBanner(response.data.matchId, cardUserId);
+        }
+    }).catch(error =&gt; {
+        revertCardLike(cardUserId);
+        showError("Could not send like.");
+    });
+}</code></pre>
+
+          <h3>3.2 Global user logic – computing a match from reciprocal likes</h3>
+          <pre><code>// Layer 2: Global User Logic – server-side matching rule (pseudo-code)
+
+function recordImpression(actorId, targetId, kind) {
+    db.insertInto("impressions", { actor_id: actorId, target_id: targetId, kind });
+
+    if (kind === "like") {
+        const reciprocal = db.findOne("impressions", {
+            actor_id: targetId,
+            target_id: actorId,
+            kind: "like"
+        });
+
+        if (reciprocal) {
+            const match = db.insertInto("matches", {
+                user_a_id: actorId,
+                user_b_id: targetId
+            });
+
+            // asymmetric flow: after persistence, notify both sides
+            notifyNewMatch(match);
+            return { matchCreated: true, matchId: match.match_id };
+        }
+    }
+
+    return { matchCreated: false };
+}</code></pre>
+
+          <h3>3.3 Menu logic – switching between profile grid and conversation view</h3>
+          <pre><code>// Layer 3: Menu Logic – high-level navigation state (pseudo-code)
+
+const state = {
+    activeView: "profiles", // 'profiles' | 'messages' | 'settings'
+    selectedMatchId: null
+};
+
+function openMessagesForMatch(matchId) {
+    state.activeView = "messages";
+    state.selectedMatchId = matchId;
+
+    renderLayout(state); // re-renders the right-hand region with a chat UI
+}</code></pre>
+
+          <p>
+            Here the dating-sim behaves as a stateful client running various views inside the
+            <strong>User Area</strong>. Profile selection, impression writing, and match creation
+            operate on different conceptual layers, but the person using the system experiences the
+            flow as a single, coherent action: tap, see feedback, later receive a match banner or
+            message.
+          </p>
+          <p class="cite-note">
+            For layered and model–view–controller style patterns, see Buschmann, F., Meunier, R.,
+            Rohnert, H., Sommerlad, P., &amp; Stal, M. (1996). <em>Pattern-oriented software
+            architecture, volume 1: A system of patterns</em>. Wiley.
+          </p>
+        </section>
+      </section>
+    </section>
+
+    <footer class="references" aria-label="References">
+      <h2>References (APA Style)</h2>
+      <p>
+        Banks, R., Porcello, D., &amp; Butcher, S. (2016). <em>Building real-time web apps with
+        WebSockets</em>. O&rsquo;Reilly.
+      </p>
+      <p>
+        Buschmann, F., Meunier, R., Rohnert, H., Sommerlad, P., &amp; Stal, M. (1996).
+        <em>Pattern-oriented software architecture, volume 1: A system of patterns</em>. Wiley.
+      </p>
+      <p>
+        Elmasri, R., &amp; Navathe, S. B. (2016). <em>Fundamentals of database systems</em> (7th
+        ed.). Pearson.
+      </p>
+      <p>
+        Fowler, M. (2002). <em>Patterns of enterprise application architecture</em>. Addison-Wesley.
+      </p>
+      <p>
+        Richards, M., &amp; Ford, N. (2020). <em>Fundamentals of software architecture: An
+        engineering approach</em>. O&rsquo;Reilly.
+      </p>
+    </footer>
+  </article>
+</body>
+</html>

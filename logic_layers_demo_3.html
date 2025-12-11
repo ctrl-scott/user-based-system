@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Logic Layers Demo 3 – Private IP User Flow Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    :root {
+      --base-bg: #e6dcf4;
+      --user-area-bg: #cfeeed;
+      --menu-bg: #65b7e6;
+      --user-logic-bg: #b7e2ff;
+      --text-main: #111827;
+      --text-subtle: #4b5563;
+      --accent-pill: #0f172a;
+      --accent-pill-text: #f9fafb;
+      --border-soft: rgba(15, 23, 42, 0.16);
+      --radius-lg: 24px;
+      --radius-md: 14px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.18);
+      --shadow-light: 0 8px 18px rgba(15, 23, 42, 0.12);
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px;
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top left, #f7f5ff 0, #e5f2ff 40%, #f9fafb 100%);
+      color: var(--text-main);
+    }
+
+    .page {
+      width: min(1060px, 100%);
+      background: #f9fafb;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-soft);
+      padding: 20px 24px 26px;
+      margin-bottom: 40px;
+    }
+
+    header.page-header {
+      margin-bottom: 18px;
+    }
+
+    .title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-pill);
+      color: var(--accent-pill-text);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .page-header h1 {
+      font-size: 20px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      font-size: 13px;
+      color: var(--text-subtle);
+      max-width: 760px;
+      line-height: 1.5;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-subtle);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-badge {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #111827;
+      color: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    /* Layout */
+
+    .content-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 880px) {
+      .content-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Left: network diagram */
+
+    .diagram-frame {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--base-bg);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-light);
+    }
+
+    .diagram-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .diagram-note {
+      font-size: 11px;
+      color: var(--text-subtle);
+      margin-bottom: 10px;
+    }
+
+    pre {
+      background: #020617;
+      color: #e5e7eb;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      border: 1px solid #0f172a;
+      margin-bottom: 8px;
+    }
+
+    code {
+      white-space: pre;
+    }
+
+    /* Right: prose and additional flows */
+
+    .doc-section {
+      margin-bottom: 22px;
+    }
+
+    .doc-section h2 {
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .doc-section h3 {
+      font-size: 14px;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    .doc-section p {
+      font-size: 13px;
+      color: var(--text-subtle);
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .doc-section ul {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-left: 16px;
+      margin-bottom: 6px;
+    }
+
+    .cite-note {
+      font-size: 11px;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    footer.references {
+      border-top: 1px solid var(--border-soft);
+      margin-top: 18px;
+      padding-top: 10px;
+    }
+
+    footer.references h2 {
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    footer.references p {
+      font-size: 11px;
+      color: var(--text-subtle);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <header class="page-header">
+      <div class="title-pill">
+        <span>Logic Layers Demo 3</span>
+        <span>Private IP User Flow Map</span>
+      </div>
+      <h1>Mapping User Flow Across Private IP Addresses in a Layered Dating-Simulation Stack</h1>
+      <p>
+        This page describes how fictional users move through a local dating-simulation system that
+        runs entirely on private IPv4 address space (for example <code>192.168.x.x</code> and
+        <code>10.x.x.x</code>). The goal is to connect the animated interface from
+        <strong>logic_layers_demo.html</strong> to the underlying client–server data flow, so that
+        learners can see how requests traverse the LAN and return as rendered profile cards and
+        messages.
+      </p>
+
+      <div class="legend">
+        <span class="legend-item">
+          <span class="legend-badge">1</span> Base / Core Logic (runtime, routing, security)
+        </span>
+        <span class="legend-item">
+          <span class="legend-badge">2</span> Global User Logic (sessions, match rules, API)
+        </span>
+        <span class="legend-item">
+          <span class="legend-badge">3</span> Menu Logic (navigation, view selection)
+        </span>
+        <span class="legend-item">
+          <span class="legend-badge">4</span> Local User Logic (profile grid and interaction rules)
+        </span>
+      </div>
+    </header>
+
+    <section class="content-layout">
+
+      <!-- LEFT: ASCII network map with private IPs -->
+      <section class="diagram-frame" aria-label="Private IP network diagram">
+        <div class="diagram-title">Fictional LAN Topology (RFC 1918 Private Address Space)</div>
+        <div class="diagram-note">
+          All hosts use non-routable private IPv4 ranges such as 10.0.0.0/8 and 192.168.0.0/16,
+          which are reserved for internal networks and are not reachable on the public Internet.
+        </div>
+
+        <pre><code>             ┌─────────────────────────────────────────────────────────┐
+             │                 Private LAN: 192.168.10.0/24           │
+             │                 (educational dating-sim subnet)        │
+             └─────────────────────────────────────────────────────────┘
+
+  ┌─────────────────────┐      HTTP(S) requests      ┌────────────────────┐
+  │ User Device A       │  ───────────────────────▶  │ Reverse Proxy /    │
+  │ Browser, Layer 4 UI │                            │ Web Frontend       │
+  │ 192.168.10.101      │  ◀───────────────────────  │ 192.168.10.10      │
+  └─────────────────────┘       HTML / JSON          │ (Nginx / Caddy)    │
+                                                      └─────────┬────────┘
+  ┌─────────────────────┐                                internal│HTTP
+  │ User Device B       │                                        │
+  │ Browser, Layer 4 UI │                                        ▼
+  │ 192.168.10.102      │                         ┌──────────────────────────┐
+  └─────────────────────┘                         │ App Server (Logic)       │
+                                                  │ Layers 1–3 API + rules   │
+                                                  │ 192.168.10.20            │
+                                                  └──────────┬───────────────┘
+                                                             │ SQL
+                                                             ▼
+                                                  ┌──────────────────────────┐
+                                                  │ Database Server          │
+                                                  │ Layer 1 persistent data  │
+                                                  │ 192.168.10.30            │
+                                                  └──────────────────────────┘</code></pre>
+
+        <p class="diagram-note">
+          The subnet choice mirrors the private address ranges defined in RFC&nbsp;1918
+          (10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16).
+        </p>
+      </section>
+
+      <!-- RIGHT: prose and detailed flows -->
+      <section>
+
+        <section class="doc-section">
+          <h2>1. Presentation Tier – User Devices on Private Addresses</h2>
+          <p>
+            Each learner uses a browser on a device inside the same local area network. The device
+            receives a private address via DHCP, for example <code>192.168.10.101</code> or
+            <code>192.168.10.102</code>. These addresses are valid only inside the educational lab
+            network and depend on a gateway with network address translation if traffic must leave
+            the site.
+          </p>
+          <p>
+            From the perspective of the logic layers, this tier hosts <strong>Layer 4</strong>
+            (local user logic in the profile grid and message views) and the visible parts of
+            <strong>Layer 3</strong> (menu elements). However, the browser never talks directly to
+            the database. Every user action is encapsulated as HTTP(S) requests to the reverse proxy
+            at <code>192.168.10.10</code>, which then forwards requests deeper into the system.
+          </p>
+        </section>
+
+        <section class="doc-section">
+          <h2>2. Application Tier – API and Matching Logic on the App Server</h2>
+          <p>
+            The app server at <code>192.168.10.20</code> hosts the dating-sim API. It receives
+            requests from the reverse proxy, applies authentication and matching rules, and issues
+            SQL queries against the database server. This is the primary home of
+            <strong>Layer 2 (Global User Logic)</strong>, along with the nonvisual parts of
+            <strong>Layer 3 (Menu Logic)</strong>.
+          </p>
+
+          <h3>2.1 Example: HTTP request path for “like profile”</h3>
+          <pre><code>Client (Layer 4 UI, 192.168.10.101)
+    POST https://dating.lan/api/profiles/42/impression
+    Body: {"kind": "like"}
+
+Reverse proxy (192.168.10.10)
+    terminates TLS, adds headers (X-Forwarded-For: 192.168.10.101)
+    forwards HTTP to 192.168.10.20:8080
+
+App server (192.168.10.20)
+    validates session (Layer 2)
+    writes to impressions table (Layer 1 data)
+    checks for reciprocal like
+    if match formed:
+        inserts into matches table
+        enqueues WebSocket event for both users</code></pre>
+
+          <p>
+            This three-tier separation between presentation, application, and data layers maps to
+            well known web application architecture patterns and improves maintainability and
+            scalability.
+          </p>
+        </section>
+
+        <section class="doc-section">
+          <h2>3. Data Tier – Persistent State on the Database Server</h2>
+          <p>
+            The database server at <code>192.168.10.30</code> stores user accounts, profiles,
+            impressions, matches, and messages. From the network point of view it is reachable only
+            from the application server subnet, not directly from user devices. This isolates raw
+            data from accidental or malicious access and keeps all queries mediated by the matching
+            rules inside <strong>Layer 2</strong>.
+          </p>
+
+          <h3>3.1 Minimal connection view</h3>
+          <pre><code>-- fictional connection string (server side only)
+postgresql://dating_app:secretpassword@192.168.10.30:5432/dating_sim
+
+-- simplified log entry when a "like" is recorded
+[2025-12-11T03:15:12Z] app@192.168.10.20 -&gt; db@192.168.10.30
+  INSERT INTO impressions(actor_id, target_id, kind)
+  VALUES (101, 42, 'like');</code></pre>
+        </section>
+
+        <section class="doc-section">
+          <h2>4. Asymmetric User Flow – From Tap to Match Notification</h2>
+          <p>
+            The following ASCII diagram ties the private address topology to the four logic layers.
+            The downward path represents user initiated actions, while the upward path represents
+            system initiated signals, such as match notifications. The amount and type of data is
+            different in each direction, which is why the flow is described as asymmetric.
+          </p>
+
+          <pre><code>Step 1: Local interaction on the grid (Layer 4, client 192.168.10.101)
+------------------------------------------------------------------------
+User taps "Like" on a profile card.
+The browser runs local user logic and sends a compact JSON payload:
+
+    192.168.10.101:49822  --&gt;  192.168.10.10:443
+    POST /api/profiles/42/impression
+    Body: {"kind": "like"}
+
+Step 2: Global user logic and persistence (Layers 2 and 1)
+----------------------------------------------------------
+Reverse proxy forwards to the app server:
+
+    192.168.10.10:52512   --&gt;  192.168.10.20:8080
+
+App server:
+    • Authenticates the session.
+    • Records the impression in the database.
+    • Checks for a reciprocal like.
+
+If the other user has already liked back, the server creates a match:
+
+    192.168.10.20:56044   --&gt;  192.168.10.30:5432
+    INSERT INTO matches (...)
+
+Step 3: Upward event fan-out (server initiated, asymmetric return path)
+-----------------------------------------------------------------------
+When the match is created, the app server publishes events to both users:
+
+    192.168.10.20:60001  --&gt;  192.168.10.101:53000  (WebSocket channel)
+    192.168.10.20:60002  --&gt;  192.168.10.102:53010
+
+Payload:
+    {"event": "match_created", "matchId": 9001, "otherUserId": 42}
+
+Step 4: Local rendering (Layers 3 and 4 on each client)
+-------------------------------------------------------
+Each browser receives the event and:
+    • Updates menu badges (Layer 3, "Messages" count).
+    • Shows a match banner and enables the conversation view (Layer 4).
+
+At no point do 192.168.10.101 and 192.168.10.102 talk directly to the database.
+All traversal is mediated by the logic stack and private IP routing on the LAN.</code></pre>
+
+          <p class="cite-note">
+            The directional language mirrors the encapsulation and de-encapsulation perspective in
+            the OSI model, which is frequently used to teach how data moves through layered network
+            stacks.
+          </p>
+        </section>
+      </section>
+    </section>
+
+    <footer class="references" aria-label="References">
+      <h2>References (APA Style)</h2>
+      <p>
+        Internet Engineering Task Force. (1996). <em>RFC 1918: Address allocation for private
+        internets</em>. IETF.
+      </p>
+      <p>
+        American Registry for Internet Numbers. (2025). <em>IPv4 private address space and
+        filtering</em>. ARIN.
+      </p>
+      <p>
+        Netgate. (2025). <em>Understanding public and private IP addresses</em>.
+      </p>
+      <p>
+        IBM. (n.d.). <em>What is three-tier architecture?</em> IBM Think.
+      </p>
+      <p>
+        GeeksforGeeks. (2025). <em>Three-tier client server architecture in distributed
+        systems</em>.
+      </p>
+      <p>
+        Amazon Web Services. (n.d.). <em>What is the OSI model?</em> AWS.
+      </p>
+    </footer>
+  </article>
+</body>
+</html>
